@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Утро — кофейня и пекарня</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#142238; --ink:#f4e6cf; --hero:#232552; --heroink:#ffe9cf; --glow:#ff9a62;
+  --pad:clamp(1.25rem,4.5vw,4.5rem);
+  --display:'Unbounded','Arial Black',system-ui,sans-serif;
+  --text:'Golos Text',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+html{overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:400 clamp(1rem,1.05vw,1.12rem)/1.55 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;text-decoration:none;cursor:pointer;
+  font:600 .85rem var(--display);padding:.85rem 1.35rem;border-radius:999px;border:2px solid currentColor;
+  background:var(--ink);color:var(--bg);border-color:var(--ink);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+
+/* ---------- первый экран: поднос с блюдами ---------- */
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;color:var(--heroink);
+  background:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--glow) 38%,var(--hero)) 0%,var(--hero) 58%);
+  touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hero header{position:absolute;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem var(--pad)}
+.logo{display:flex;align-items:center;gap:.55rem;text-decoration:none;font:800 1.15rem var(--display);letter-spacing:-.02em}
+.logo svg{width:1.5rem;height:1.5rem}
+.hero .btn{background:var(--heroink);color:var(--hero);border-color:var(--heroink)}
+.tabs{display:flex;gap:.4rem}
+.tabs button{font:500 .85rem var(--text);color:inherit;background:none;cursor:pointer;border:1.5px solid currentColor;border-radius:999px;padding:.4rem .95rem;opacity:.6;transition:opacity .2s,background-color .3s,color .3s}
+.tabs button:hover{opacity:1}
+.tabs button[aria-selected="true"]{opacity:1;background:var(--heroink);color:var(--hero);border-color:var(--heroink)}
+
+.ring{position:absolute;inset:0;z-index:1;cursor:grab}
+.ring:active{cursor:grabbing}
+.tray{position:absolute;left:50%;border-radius:50%;pointer-events:none;
+  border:1.5px solid color-mix(in srgb,var(--heroink) 22%,transparent);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--heroink) 8%,transparent),transparent)}
+.item{position:absolute;left:0;top:0;will-change:transform,opacity}
+.item canvas{display:block;width:100%;height:100%}
+.name-big{position:absolute;left:50%;top:13%;transform:translateX(-50%);z-index:0;white-space:nowrap;pointer-events:none;
+  font:900 clamp(4rem,13vw,13rem)/1 var(--display);letter-spacing:-.05em;color:color-mix(in srgb,var(--heroink) 12%,transparent);transition:opacity .3s}
+
+.panel{position:absolute;left:var(--pad);right:var(--pad);bottom:2rem;z-index:15;display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,1fr);align-items:end;gap:2rem;pointer-events:none}
+.panel>*{pointer-events:auto}
+.copy .when{font:600 .85rem var(--display);opacity:.75;margin-bottom:.6rem;font-variant-numeric:tabular-nums}
+.copy h1{font:800 clamp(1.7rem,3vw,2.9rem)/1.04 var(--display);letter-spacing:-.035em;margin-bottom:.7rem;max-width:16ch}
+.copy p{max-width:26rem;opacity:.92}
+.copy>*{transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.copy.swap>*{opacity:0;transform:translateY(14px)}
+.arrows{display:flex;gap:.7rem;align-items:center}
+.arrows button{width:3.6rem;height:3.6rem;border-radius:50%;cursor:pointer;color:inherit;background:none;border:2px solid currentColor;display:grid;place-items:center;transition:transform .2s,background-color .2s,color .2s}
+.arrows button:hover{background:var(--heroink);color:var(--hero);border-color:var(--heroink)}
+.arrows button:active{transform:scale(.94)}
+.arrows svg{width:1.3rem;height:1.3rem}
+.facts{justify-self:end;display:flex;gap:2rem;text-align:right}
+.facts b{display:block;font:800 clamp(1.6rem,2.6vw,2.5rem)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.facts span{font-size:.88rem;opacity:.85}
+.facts>div{transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.facts.swap>div{opacity:0;transform:translateY(14px)}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:7.2rem;z-index:15;font-size:.85rem;opacity:.7;display:flex;align-items:center;gap:.5rem;transition:opacity .6s}
+.hint.gone{opacity:0}
+.hint svg{width:1.2rem;height:1.2rem}
+
+@media (max-width:860px),(max-aspect-ratio:9/10){
+  .tabs{display:none}
+  .name-big{top:16%;font-size:22vw}
+  .panel{grid-template-columns:1fr auto;grid-template-rows:auto auto;bottom:1.4rem;gap:1rem}
+  .copy{grid-column:1/-1}
+  .copy h1{font-size:clamp(1.5rem,7vw,2.1rem)}
+  .copy p{font-size:.95rem}
+  .facts{grid-column:1;grid-row:2;justify-self:start;text-align:left;gap:1.2rem}
+  .facts b{font-size:1.35rem}
+  .facts span{font-size:.75rem}
+  .arrows{grid-column:2;grid-row:2}
+  .arrows button{width:3rem;height:3rem}
+  .hint{display:none}
+}
+/* ---------- меню ---------- */
+.menu{position:relative;padding:9rem var(--pad) 5rem}
+.menu h2,.visit h2{font:800 clamp(2.2rem,5vw,4.6rem)/1 var(--display);letter-spacing:-.04em;margin-bottom:1rem}
+.menu .lead{max-width:34rem;margin-bottom:3rem;opacity:.9}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem}
+.card{border-radius:1.6rem;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1rem 1rem 1.3rem;display:flex;flex-direction:column;gap:.35rem;transition:transform .3s cubic-bezier(.2,.8,.2,1),background-color .3s}
+.card:hover{transform:translateY(-6px);background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;margin:-.5rem 0 -.2rem;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card:hover img{transform:scale(1.06) rotate(-4deg)}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.card h3{font:600 1.05rem var(--display);letter-spacing:-.02em}
+.card .cost{font:600 1rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card p{font-size:.92rem;opacity:.8}
+.drinks{margin-top:3.2rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem 2.5rem;max-width:62rem}
+.drinks h3{grid-column:1/-1;font:600 1.05rem var(--display);margin-bottom:.4rem}
+.drinks div{display:flex;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.drinks span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
+
+/* ---------- столик ---------- */
+.visit{position:relative;padding:6rem var(--pad) 3rem;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.visit .info p{max-width:28rem;margin-bottom:1.2rem}
+.hours{font:800 clamp(3rem,7vw,6.5rem)/1 var(--display);letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:1.5rem 0 .4rem}
+form{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;padding:1.6rem;border-radius:1.6rem;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+form h3{grid-column:1/-1;font:600 1.15rem var(--display)}
+label{display:grid;gap:.3rem;font-size:.9rem;font-weight:500}
+label.wide{grid-column:1/-1}
+input,select{font:inherit;color:var(--ink);background:transparent;border:2px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:.8rem;padding:.7rem .9rem;width:100%}
+input:focus,select:focus{border-color:var(--ink);outline:none}
+select option{color:#111;background:#fff}
+input::placeholder{color:var(--ink);opacity:.5}
+form .btn{grid-column:1/-1;justify-content:center;margin-top:.3rem}
+#status{grid-column:1/-1;min-height:1.5em;font-weight:500}
+footer{position:relative;padding:2rem var(--pad) 2.5rem;font-size:.85rem;opacity:.7;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+
+.js .fade{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.js .fade.in{opacity:1;transform:none}
+@media (max-width:860px),(max-aspect-ratio:9/10){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drinks{grid-template-columns:1fr}
+  .visit{grid-template-columns:1fr}
+  form{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .card .row{flex-wrap:wrap;gap:.2rem .8rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .fade{opacity:1;transform:none;transition:none}
+  .btn,.card,.card img,.copy>*,.facts>div{transition:none}
+}
+</style>
+</head>
+<body>
+<section class="hero" id="top" aria-roledescription="карусель" aria-label="Блюда дня">
+  <header>
+    <a class="logo" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="6" fill="currentColor"/><path d="M2 14h20" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M4.9 4.9l2.1 2.1M19.1 4.9 17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Утро
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Выбор блюда"></nav>
+    <a class="btn" href="#visit" data-go="visit">Забронировать</a>
+  </header>
+
+  <div class="name-big" id="bigname" aria-hidden="true">Круассан</div>
+  <div class="ring" id="ring" aria-hidden="true"><div class="tray" id="tray"></div></div>
+
+  <div class="hint" id="hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 12h12M16 8l4 4-4 4M4 8v8"/></svg>
+    Тяните поднос или листайте стрелками
+  </div>
+
+  <div class="panel">
+    <div class="copy" id="copy" aria-live="polite">
+      <div class="when" id="when"></div>
+      <h1 id="title"></h1>
+      <p id="desc"></p>
+    </div>
+    <div class="arrows">
+      <button type="button" id="prev" aria-label="Предыдущее блюдо"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" id="next" aria-label="Следующее блюдо"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="facts" id="facts"></div>
+  </div>
+</section>
+
+<main>
+<section class="menu" id="menu">
+    <h2 class="fade">Всё меню</h2>
+    <p class="lead fade">Выпечку печём весь день маленькими партиями, поэтому к вечеру что-то может закончиться. Наведите на карточку, чтобы рассмотреть блюдо.</p>
+    <div class="cards">
+      <article class="card fade"><img src="frames/croissant/04.webp" alt="Круассан на тарелке" loading="lazy"><div class="row"><h3>Круассан</h3><span class="cost">1 400 ₸</span></div><p>Сливочный, с 6:30</p></article>
+      <article class="card fade"><img src="frames/latte/00.webp" alt="Латте с рисунком на пене" loading="lazy"><div class="row"><h3>Латте</h3><span class="cost">1 600 ₸</span></div><p>Двойной эспрессо, 300 мл</p></article>
+      <article class="card fade"><img src="frames/carrot/00.webp" alt="Морковный торт на тарелке" loading="lazy"><div class="row"><h3>Морковный торт</h3><span class="cost">2 100 ₸</span></div><p>Крем-чиз, корица, орех</p></article>
+      <article class="card fade"><img src="frames/strawberry/00.webp" alt="Шоколадный торт с клубникой" loading="lazy"><div class="row"><h3>Шоколад и клубника</h3><span class="cost">2 400 ₸</span></div><p>Целый торт на заказ</p></article>
+    </div>
+    <div class="drinks fade">
+      <h3>Ещё из кофе</h3>
+      <div><span>Эспрессо</span><span>900 ₸</span></div>
+      <div><span>Флэт уайт</span><span>1 700 ₸</span></div>
+      <div><span>Капучино</span><span>1 500 ₸</span></div>
+      <div><span>Раф ванильный</span><span>1 900 ₸</span></div>
+      <div><span>Фильтр-кофе</span><span>1 200 ₸</span></div>
+      <div><span>Какао</span><span>1 400 ₸</span></div>
+    </div>
+  </section>
+
+  <section class="visit" id="visit">
+    <div class="info fade">
+      <h2>Заходите, столик найдём</h2>
+      <p>Абая 25, Алматы. Утром лучше прийти к открытию: круассаны уходят быстро.</p>
+      <div class="hours">06:30–22:00</div>
+      <p>Каждый день, без выходных</p>
+    </div>
+    <form id="booking" class="fade">
+      <h3>Бронь столика</h3>
+      <label>Ваше имя<input name="name" required autocomplete="given-name" placeholder="Айгерим"></label>
+      <label>Гостей
+        <select name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+      </label>
+      <label class="wide">Время
+        <select name="time"><option>08:00</option><option>12:00</option><option>15:00</option><option selected>19:00</option><option>20:30</option></select>
+      </label>
+      <button class="btn" type="submit">Забронировать</button>
+      <p id="status" role="status"></p>
+    </form>
+  </section>
+  <footer><span>© Утро. Пример сайта: название, адрес и цены вымышлены.</span><span>3D-модели выпечки: Poly Haven (CC0)</span></footer>
+</main>
+<script>
+(() => {
+'use strict';
+const root = document.documentElement;
+root.classList.add('js');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+const mixc = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+
+const DISHES = [
+  { key: 'croissant', tab: 'Круассан', big: 'Круассан', when: 'С 6:30 · из печи', title: 'Первый круассан из печи',
+    desc: 'Сливочное масло, три дня работы над тестом, хруст слышно с порога.',
+    facts: [['27', 'слоёв теста'], ['1 400 ₸', 'сливочный']], bg: '#232552', ink: '#ffe9cf', glow: '#ff9a62' },
+  { key: 'latte', tab: 'Латте', big: 'Латте', when: 'С 7:00 · бар', title: 'Латте, который рисуют руками',
+    desc: 'Двойной эспрессо и молоко, взбитое до бархата. Розетту бариста выводит у вас на глазах.',
+    facts: [['62°', 'молоко'], ['1 600 ₸', '300 мл']], bg: '#c9821c', ink: '#2a1606', glow: '#ffe7a8' },
+  { key: 'carrot', tab: 'Морковный', big: 'Морковный', when: 'С 11:00 · витрина', title: 'Морковный торт к обеду',
+    desc: 'Влажный бисквит с корицей и грецким орехом, сверху сливочный крем-чиз.',
+    facts: [['45 мин', 'в печи'], ['2 100 ₸', 'кусок']], bg: '#2f6f8f', ink: '#f2f7fa', glow: '#bfe6f7' },
+  { key: 'strawberry', tab: 'С клубникой', big: 'Клубника', when: 'С 12:00 · витрина', title: 'Шоколад и свежая клубника',
+    desc: 'Шоколадный крем, клубника, которую режем утром, и хрустящая крошка.',
+    facts: [['1 кг', 'клубники'], ['2 400 ₸', 'кусок']], bg: '#b8433a', ink: '#fff0e8', glow: '#ffb38a' }
+];
+const N = DISHES.length, FR = 36;
+
+/* ---------- кадры ---------- */
+const frames = DISHES.map((d) => Array.from({ length: FR }, (_, i) => {
+  const im = new Image(); im.decoding = 'async';
+  im.src = `frames/${d.key}/${String(i).padStart(2, '0')}.webp`;
+  return im;
+}));
+const ready = (im) => im && im.complete && im.naturalWidth > 0;
+
+/* ---------- разметка подноса ---------- */
+const ring = $('ring'), tray = $('tray');
+const items = DISHES.map((d, i) => {
+  const el = document.createElement('div'); el.className = 'item';
+  const c = document.createElement('canvas'); el.appendChild(c); ring.appendChild(el);
+  return { el, c, ctx: c.getContext('2d'), last: '' };
+});
+const tabs = document.querySelector('.tabs');
+DISHES.forEach((d, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = d.tab;
+  b.addEventListener('click', () => goTo(i));
+  tabs.appendChild(b);
+});
+
+let vw = 0, vh = 0, S = 0, R = 0, RY = 0, cy = 0, mobile = false;
+function layout() {
+  const hero = $('top');
+  vw = hero.clientWidth; vh = hero.clientHeight;
+  mobile = vw < 860 || vw / vh < 0.9;
+  S = Math.round(mobile ? Math.min(vw * 0.82, vh * 0.42) : Math.min(vh * 0.6, vw * 0.36));
+  R = mobile ? vw * 0.36 : Math.min(vw * 0.33, S * 1.25);
+  RY = mobile ? S * 0.16 : S * 0.2;
+  cy = mobile ? vh * 0.4 : vh * 0.47;
+  const px = Math.round(S * Math.min(devicePixelRatio || 1, 2));
+  items.forEach((it) => { it.el.style.width = it.el.style.height = S + 'px'; if (it.c.width !== px) { it.c.width = it.c.height = px; it.last = ''; } });
+  const tw = R * 2 + S * 0.9, th = RY * 2 + S * 0.45;
+  tray.style.width = tw + 'px'; tray.style.height = th + 'px';
+  tray.style.transform = `translate(${-tw / 2}px,${cy + S * 0.22 - th / 2}px)`;
+}
+
+/* ---------- состояние ---------- */
+let pos = 0, target = 0, vel = 0, drag = null, front = -1, interacted = false, lastUser = 0;
+const wrap = (i) => ((i % N) + N) % N;
+function goTo(i) {
+  /* ближайший путь по кругу */
+  const cur = Math.round(target);
+  let d = wrap(i) - wrap(cur);
+  if (d > N / 2) d -= N; if (d < -N / 2) d += N;
+  target = cur + d; touch();
+}
+function step(dir) { target = Math.round(target) + dir; touch(); }
+function touch() { lastUser = performance.now(); if (!interacted) { interacted = true; $('hint').classList.add('gone'); } }
+
+/* ---------- текст под блюдом ---------- */
+function setFront(i) {
+  if (i === front) return;
+  front = i;
+  const d = DISHES[i];
+  $$('.tabs button').forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
+  const copy = $('copy'), facts = $('facts');
+  const apply = () => {
+    $('when').textContent = d.when; $('title').textContent = d.title; $('desc').textContent = d.desc;
+    facts.innerHTML = d.facts.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+    $('bigname').textContent = d.big;
+  };
+  if (reduce || !copy.dataset.ready) { apply(); copy.dataset.ready = 1; return; }
+  copy.classList.add('swap'); facts.classList.add('swap'); $('bigname').style.opacity = 0;
+  setTimeout(() => { apply(); requestAnimationFrame(() => { copy.classList.remove('swap'); facts.classList.remove('swap'); $('bigname').style.opacity = 1; }); }, 220);
+}
+
+/* ---------- кадр ---------- */
+function drawItem(it, d, angle) {
+  const list = frames[d];
+  const idx = ((Math.round(angle / (360 / FR)) % FR) + FR) % FR;
+  let im = list[idx];
+  if (!ready(im)) im = list.find(ready);
+  if (!im) return;
+  const key = idx + ':' + it.c.width + ':' + (im === list[idx]);
+  if (key === it.last) return;
+  it.last = key;
+  it.ctx.clearRect(0, 0, it.c.width, it.c.height);
+  it.ctx.drawImage(im, 0, 0, it.c.width, it.c.height);
+}
+
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
+
+  /* пружина к ближайшему блюду */
+  if (!drag) {
+    if (!reduce && now - lastUser > 6500 && !document.hidden && heroVisible) { target = Math.round(target) + 1; lastUser = now; }
+    const k = 70, damp = 14;
+    const acc = (target - pos) * k - vel * damp;
+    vel += acc * dt; pos += vel * dt;
+    if (reduce) { pos = target; vel = 0; }
+  }
+
+  /* цвета героя по текущему положению */
+  const fl = Math.floor(pos), fr = pos - fl, a = DISHES[wrap(fl)], b = DISHES[wrap(fl + 1)];
+  root.style.setProperty('--hero', rgb(mixc(hex(a.bg), hex(b.bg), fr)));
+  root.style.setProperty('--heroink', rgb(mixc(hex(a.ink), hex(b.ink), fr)));
+  root.style.setProperty('--glow', rgb(mixc(hex(a.glow), hex(b.glow), fr)));
+  setFront(wrap(Math.round(pos)));
+
+  /* блюда на подносе: угол каждого по кругу */
+  items.forEach((it, i) => {
+    const th = (i - pos) * (Math.PI * 2 / N);
+    const x = Math.sin(th) * R, z = Math.cos(th);           // z: 1 спереди, -1 сзади
+    const depth = (z + 1) / 2;
+    const sc = mobile ? lerp(0.34, 1, depth ** 1.4) : lerp(0.36, 1, depth ** 1.3);
+    const y = cy - Math.cos(th) * -RY - S / 2 - (1 - depth) * S * 0.12;
+    const op = lerp(0.35, 1, depth ** 0.8);
+    it.el.style.transform = `translate3d(${(vw / 2 + x - S / 2).toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+    it.el.style.opacity = op.toFixed(3);
+    it.el.style.zIndex = String(Math.round(depth * 100));
+    it.el.style.filter = depth < 0.55 ? `blur(${((0.55 - depth) * 5).toFixed(1)}px)` : 'none';
+    /* тарелка поворачивается вместе с подносом */
+    drawItem(it, i, (th * 180) / Math.PI + 18);
+  });
+  requestAnimationFrame(frame);
+}
+
+/* ---------- свайп / перетаскивание ---------- */
+const hero = $('top');
+hero.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button,a,input,select')) return;
+  drag = { x: e.clientX, y: e.clientY, p: pos, t: performance.now(), lx: e.clientX, moved: false };
+  vel = 0; touch();
+});
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.moved && Math.abs(dx) < 6) return;
+  if (!drag.moved && Math.abs(e.clientY - drag.y) > Math.abs(dx)) { drag = null; return; } // вертикальный жест — прокрутка страницы
+  drag.moved = true;
+  const t = performance.now(), per = R * 1.4;
+  pos = drag.p - dx / per;
+  vel = -((e.clientX - drag.lx) / per) / Math.max(0.008, (t - drag.t) / 1000);
+  drag.t = t; drag.lx = e.clientX; lastUser = t;
+});
+const end = () => {
+  if (!drag) return;
+  if (drag.moved) { target = Math.round(pos + clamp(vel, -6, 6) * 0.18); }
+  drag = null;
+};
+addEventListener('pointerup', end); addEventListener('pointercancel', end);
+/* горизонтальная прокрутка тачпадом */
+let wheelAcc = 0, wheelT = 0;
+hero.addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  const t = performance.now();
+  if (t - wheelT > 400) wheelAcc = 0;
+  wheelT = t; wheelAcc += e.deltaX;
+  if (Math.abs(wheelAcc) > 60) { step(Math.sign(wheelAcc)); wheelAcc = 0; wheelT = t + 300; }
+}, { passive: false });
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+addEventListener('keydown', (e) => {
+  if (!heroVisible || e.target.closest('input,select,textarea')) return;
+  if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
+});
+
+let heroVisible = true;
+new IntersectionObserver((es) => { heroVisible = es[0].isIntersecting; }, { threshold: 0.3 }).observe(hero);
+
+/* ---------- низ страницы ---------- */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+$$('.fade').forEach((el, i) => { el.style.transitionDelay = (el.classList.contains('card') ? (i % 4) * 90 : 0) + 'ms'; io.observe(el); });
+$$('[data-go]').forEach((el) => el.addEventListener('click', (e) => {
+  e.preventDefault();
+  const t = document.getElementById(el.dataset.go);
+  if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+}));
+const form = document.getElementById('booking');
+if (form) form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  document.getElementById('status').textContent = `Готово, ${f.get('name')}! Ждём вас в ${f.get('time')}, гостей: ${f.get('guests')}. Это форма-пример: заявка никуда не отправляется.`;
+});
+
+addEventListener('resize', layout);
+layout();
+setFront(0);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
